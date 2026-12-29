@@ -9,7 +9,6 @@ h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}img,canvas,svg{display
 a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
 h1,h2{font-weight:700;line-height:.98;letter-spacing:-.022em;text-wrap:balance}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:4px}
-html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}
 .skip{position:fixed;left:12px;top:-60px;z-index:50;background:#fff;color:var(--ink);padding:10px 16px;border-radius:8px}.skip:focus{top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:4px 26px 0;border-radius:26px;background:var(--sun);color:#1c1204;font-weight:650;font-size:18px;text-decoration:none;border:0;cursor:pointer;transition:background .2s,transform .2s;white-space:nowrap}
 .btn:hover{background:var(--sun2);transform:translateY(-2px)}.btn:active{transform:none}
@@ -33,12 +32,17 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}
 .top:focus-within{transform:none!important}
 
 /* film */
-.stage{position:fixed;inset:0;height:100lvh;z-index:0;background:var(--ink)}.stage canvas{width:100%;height:100%}.stage{transform:translateZ(0);contain:strict}
+.stage{position:fixed;inset:0;height:100lvh;z-index:0;background:var(--ink)}#film,.scene,.scene img,.vid{position:absolute;inset:0;width:100%;height:100%}.scene img,.vid{object-fit:cover}
+.scene{overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.scene.on{opacity:1;visibility:visible}.scene.now{transition:none}
+.scene b{position:absolute;white-space:nowrap;line-height:1;font-weight:800;color:transparent;background-clip:text;-webkit-background-clip:text;transform:translate(-50%,-32%);opacity:0;transition:none}
+.scene.named b{transform:translate(-50%,-80.5%);opacity:1;transition:transform 1.1s cubic-bezier(.16,.84,.3,1),opacity .5s}
+.vid{opacity:0;transition:opacity .4s}.vid.on{opacity:1;transition-duration:.15s}
+.stage{transform:translateZ(0);contain:strict}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,#051524d9 0,#05152480 24%,#05152400 52%);opacity:var(--shade,1)}
 main{position:relative;z-index:1}
 .stop{padding:0 var(--gut)}
 .arrive{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:max(7vh,44px)}
-.arrive .btn{align-self:flex-start}.stop:not(.hero) .arrive{will-change:opacity}.arrive p{max-width:32em;text-shadow:0 1px 18px #05152490;font-size:clamp(18px,1.5vw,22px);line-height:1.42;text-wrap:pretty}
+.arrive .btn{align-self:flex-start}.arrive p{max-width:32em;text-shadow:0 1px 18px #05152490;font-size:clamp(18px,1.5vw,22px);line-height:1.42;text-wrap:pretty}
 .arrive h2{font-size:clamp(40px,6vw,84px)}
 .names-drawn .stop .arrive h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hero .arrive{justify-content:center;padding-bottom:16vh}
@@ -46,7 +50,7 @@ main{position:relative;z-index:1}
 .hero p{max-width:27em;margin:10px 0 12px}
 .cue{position:absolute;left:var(--gut);top:calc(100svh - 58px);font-size:16px;font-weight:550;display:flex;gap:12px;align-items:center}
 .cue::before{content:"";width:2px;height:34px;background:linear-gradient(#fff,#fff) 0 0/2px 12px no-repeat #ffffff50;animation:cue 1.8s infinite}@keyframes cue{to{background-position:0 34px}}
-.fly{height:150vh;padding:0 var(--gut)}
+.fly{height:125vh;padding:0 var(--gut)}
 .fly p{position:sticky;top:calc(100svh - 11vh - 2.3em);font-size:clamp(28px,4.2vw,64px);font-weight:650;line-height:1.05;letter-spacing:-.02em;max-width:13em;text-wrap:balance;opacity:0;will-change:opacity;text-shadow:0 2px 26px #051524b0}
 
 /* route marker */
@@ -168,7 +172,7 @@ dialog[open]{display:grid;grid-template-columns:.85fr 1.15fr;animation:up .45s c
 }
 @media(max-width:760px){
  .s-fl{--i:url(../img/t/flight-640.webp)}.s-tr{--i:url(../img/t/train-640.webp)}.s-ca{--i:url(../img/t/car-640.webp)}
- body{font-size:17px}.arrive{padding-bottom:max(9svh,64px)}.fly{height:135vh}
+ body{font-size:17px}.arrive{padding-bottom:max(9svh,64px)}.fly{height:112vh}
  .hero .arrive{justify-content:flex-start;padding:max(13svh,92px) 0 22px;height:100svh}.hero h1{font-size:clamp(50px,15.5vw,84px)}
  .faq,.about{grid-template-columns:1fr}.ap{min-height:92vw}.about>div:last-child{padding:36px var(--gut) 60px}
  .find{flex-wrap:wrap;padding:14px 14px 14px 18px;margin-top:auto}.find label:first-child{flex:1 1 0}.find label+label{flex:0 0 96px}.find .btn{flex:1 1 100%;min-height:52px}.cue{display:none}
@@ -183,4 +187,5 @@ dialog[open]{display:grid;grid-template-columns:.85fr 1.15fr;animation:up .45s c
  dialog[open]{grid-template-columns:1fr;overflow:auto;width:100vw;max-width:100vw;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:92dvh}.dd{max-height:none;overflow:visible;padding:24px 20px 0}.di{min-height:200px;padding:20px}.x{background:#fff}.dd .row .btn{flex:1 1 100%}
 }
 @media(max-width:420px){.btn.small{display:none}.menu{margin-left:auto}}
+@media(hover:none){.trip{transform:none;transition:none;animation:none}.trip img{inset:0;width:100%;height:100%;transition:none;transform:none}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.fly{height:90vh}html{scroll-behavior:auto}}

@@ -4,15 +4,15 @@ const D=Math.PI/180, HOME=[14.17,77.81];
 const vec=(la,lo,r=1)=>{const p=(90-la)*D,t=(lo+180)*D;return new T.Vector3(-r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))};
 
 export async function globe(canvas,label,places,onPick){
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const R=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer:coarse)').matches; // phones get a lighter globe
+  const R=new T.WebGLRenderer({canvas,antialias:!touch,alpha:true,powerPreference:'low-power'});
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,30),tilt=new T.Group(),spin=new T.Group();tilt.add(spin);scene.add(tilt);
-  const pts=await fetch('js/land.json').then(r=>r.json()),n=pts.length/2,pos=new Float32Array(n*3),seed=new Float32Array(n);
+  let pts=await fetch('js/land.json').then(r=>r.json());if(touch)pts=pts.filter((_,i)=>(i>>1)%2===0);const n=pts.length/2,pos=new Float32Array(n*3),seed=new Float32Array(n);
   for(let i=0;i<n;i++){const v=vec(pts[i*2]/100,pts[i*2+1]/100,1.002);pos.set([v.x,v.y,v.z],i*3);seed[i]=Math.random()}
   const U={uT:{value:0},uPx:{value:4},uSel:{value:vec(...HOME)},uHome:{value:vec(...HOME)}};
 
   // sea
-  spin.add(new T.Mesh(new T.SphereGeometry(.995,72,48),new T.ShaderMaterial({
+  spin.add(new T.Mesh(new T.SphereGeometry(.995,touch?48:72,touch?32:48),new T.ShaderMaterial({
     vertexShader:'varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
     fragmentShader:'varying vec3 n,v;void main(){float f=1.-max(dot(n,v),0.);float l=max(dot(n,normalize(vec3(.55,.5,.6))),0.);vec3 c=mix(vec3(.012,.06,.12),vec3(.03,.17,.3),l);c+=vec3(.95,.5,.18)*pow(f,3.2)*(.25+.9*l);gl_FragColor=vec4(c,1.);}'})));
   // land
@@ -34,7 +34,7 @@ export async function globe(canvas,label,places,onPick){
     const curve=new T.CatmullRomCurve3(q),m=new T.ShaderMaterial({uniforms:{uT:U.uT,uOn:{value:0}},transparent:true,depthWrite:false,
       vertexShader:'varying float u;void main(){u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'varying float u;uniform float uT,uOn;void main(){float d=step(.42,fract(u*22.-uT*.9));vec3 c=mix(vec3(.62,.78,.88),vec3(1.,.6,.16),uOn);gl_FragColor=vec4(c,mix(.2,1.,uOn)*mix(1.,d,uOn*.85));}'});
-    const thin=new T.Mesh(new T.TubeGeometry(curve,64,.0028,6),m);spin.add(thin);
+    const thin=new T.Mesh(new T.TubeGeometry(curve,touch?32:64,.0028,touch?4:6),m);spin.add(thin);
     const pin=new T.Mesh(new T.CircleGeometry(.014,20),new T.MeshBasicMaterial({color:0xffffff}));pin.position.copy(vec(...p.at,1.006));pin.lookAt(pin.position.clone().multiplyScalar(2));spin.add(pin);
     return{curve,m,pin,v:vec(...p.at,1.02)}});
   const hp=new T.Mesh(new T.CircleGeometry(.02,24),new T.MeshBasicMaterial({color:0xff9a26}));hp.position.copy(vec(...HOME,1.007));hp.lookAt(hp.position.clone().multiplyScalar(2));spin.add(hp);
@@ -46,9 +46,9 @@ export async function globe(canvas,label,places,onPick){
   const near=(a,b)=>b+Math.round((a-b)/(2*Math.PI))*2*Math.PI;
   function select(i,quiet){sel=i;fly=0;U.uSel.value=vec(...places[i].at);const m=vec(...HOME).add(vec(...places[i].at).multiplyScalar(1.15)).normalize();
     ty=near(ry,-Math.atan2(m.x,m.z));tx=Math.asin(m.y)*.85;arcs.forEach((a,k)=>a.m.uniforms.uOn.value=k===i?1:0);label.textContent=places[i].name;if(!quiet)onPick?.(i)}
-  function size(){const r=canvas.getBoundingClientRect();if(!r.width||(r.width===W&&r.height===H))return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2);R.setPixelRatio(d);R.setSize(W,H,false);cam.aspect=W/H;const s=Math.min(1,W/H);cam.position.z=4.75/s;cam.updateProjectionMatrix();U.uPx.value=Math.min(W,H)*d/185}
+  function size(){const r=canvas.getBoundingClientRect();if(!r.width||(r.width===W&&r.height===H))return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,touch?1.5:2);R.setPixelRatio(d);R.setSize(W,H,false);cam.aspect=W/H;const s=Math.min(1,W/H);cam.position.z=4.75/s;cam.updateProjectionMatrix();U.uPx.value=Math.min(W,H)*d/(touch?140:185)}
   let last=0;const pr=new T.Vector3,tan=new T.Vector3,up=new T.Vector3;
-  function loop(t){if(!show)return;requestAnimationFrame(loop);size();const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;U.uT.value+=reduce?0:dt;
+  function loop(t){if(!show)return;requestAnimationFrame(loop);if(touch&&!drag&&t-last<30)return;size();const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;U.uT.value+=reduce?0:dt;
     if(!drag){ty+=vy;vy*=.94;const k=1-Math.exp(-dt*3.2);ry+=(ty-ry)*k;rx+=(tx-rx)*k}
     grow+=(1-grow)*(1-Math.exp(-dt*2.4));if(reduce)grow=1;tilt.scale.setScalar(.72+.28*grow);air.scale.setScalar(.72+.28*grow);
     spin.rotation.y=ry;tilt.rotation.x=rx;

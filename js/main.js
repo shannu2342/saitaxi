@@ -2,8 +2,7 @@ import {TOURS,ABROAD,REGIONS,SERVICES,PHONE} from './data.js';
 import {Film} from './film.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rs=n=>'₹'+n.toLocaleString('en-IN');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
-let glide=null,asked=null;
-const go=el=>{asked=[el,performance.now()];glide?glide.scrollTo(Math.round(el.getBoundingClientRect().top+scrollY),{duration:1.3}):el.scrollIntoView({behavior:still?'auto':'smooth'})},nights=t=>`${t.nights} night${t.nights>1?'s':''}, ${t.days} days`;
+const go=el=>el.scrollIntoView({behavior:still?'auto':'smooth'}),nights=t=>`${t.nights} night${t.nights>1?'s':''}, ${t.days} days`;
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
 
 // Photos come in three widths; the browser takes the smallest one that still looks sharp
@@ -55,14 +54,17 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- world ---------- */
-let world=null;const names=$('#names'),card=$('#card');
+let moved=0;let world=null;const names=$('#names'),card=$('#card');
 names.innerHTML=ABROAD.map((c,i)=>`<button data-i="${i}" aria-pressed="false">${c.short||c.name}</button>`).join('');
 function country(i,from){const c=ABROAD[i];[...names.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   if(from)names.scrollTo?.({left:names.children[i].offsetLeft-names.clientWidth/2+60,behavior:still?'auto':'smooth'});
   card.innerHTML=`${photo('img/d/'+c.id,'(max-width:760px) 130px, 300px',c.name)}<div><h3>${c.name}</h3><ul>${c.tours.map(t=>`<li><button data-want="${c.name}: ${t}">${t}</button></li>`).join('')}</ul></div>`}
 names.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;country(+b.dataset.i);world?.select(+b.dataset.i,true)});
 country(0);
-new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();import('./globe.js').then(m=>m.globe($('#globe'),$('#pin'),ABROAD,i=>country(i,true))).then(w=>world=w).catch(()=>$('.ball').remove())},{rootMargin:'1200px'}).observe($('#world'));
+near($('#world'),async()=>{
+  while(performance.now()-moved<220)await new Promise(r=>setTimeout(r,120));
+  import('./globe.js').then(m=>m.globe($('#globe'),$('#pin'),ABROAD,i=>country(i,true))).then(w=>world=w).catch(()=>$('.ball').remove());
+},'1400px');
 
 /* ---------- planner ---------- */
 const to=$('#f-to'),opt=(v,l=v)=>`<option value="${v}">${l}</option>`;
@@ -105,13 +107,13 @@ menu.onclick=()=>nav(!document.body.classList.contains('nav-open'));$('#nav').ad
 /* ---------- film ---------- */
 const W=(t,c,w,m)=>({t,c,w,m});
 const KEYS=[
-  {name:'Above the clouds',x:.62,shade:.3},
-  {name:'Puttaparthi',x:.6,shade:.8,word:W('Puttaparthi',['#ffe6cf','#ffb58a'],{x:[.03,.97],y:.47,max:.4},{x:[.03,.97],y:.5,narrow:1})},
-  {name:'Ooty and Munnar',x:.55,shade:1,word:W('Ooty & Munnar',['#1d5a33','#3f7d4c'],{x:[.03,.655],y:.4,max:.4},{x:[.03,.97],y:.36,narrow:1})},
-  {name:'Himachal',x:.45,shade:.9,word:W('Himachal',['#ffffff','#d6ecfa'],{x:[.03,.45],y:.212,max:.3},{x:[.03,.97],y:.35,narrow:1})},
-  {name:'Agra',x:.4,shade:.95,word:W('Agra',['#a34d17','#d98a4a'],{x:[.3,.97],y:.5,max:.62},{x:[.1,.9],y:.4})},
-  {name:'Andaman',x:.5,shade:.85,word:W('Andaman',['#fff6e6','#ffd3a8'],{x:[.05,.71],y:.288,max:.3},{x:[.04,.96],y:.395,narrow:1})},
-  {name:'Home again',x:.62,shade:.9},
+  {name:'Above the clouds',shade:.3},
+  {name:'Puttaparthi',shade:.8,word:W('Puttaparthi',['#ffe6cf','#ffb58a'],{x:[.03,.95],y:.405,max:.4},{x:[.03,.97],y:.5,narrow:1})},
+  {name:'Ooty and Munnar',shade:1,word:W('Ooty & Munnar',['#1d5a33','#3f7d4c'],{x:[.03,.655],y:.4,max:.4},{x:[.03,.97],y:.36,narrow:1})},
+  {name:'Himachal',shade:.9,word:W('Himachal',['#ffffff','#d6ecfa'],{x:[.03,.45],y:.212,max:.3},{x:[.03,.97],y:.35,narrow:1})},
+  {name:'Agra',shade:.95,word:W('Agra',['#a34d17','#d98a4a'],{x:[.3,.97],y:.5,max:.62},{x:[.1,.9],y:.4})},
+  {name:'Andaman',shade:.85,word:W('Andaman',['#fff6e6','#ffd3a8'],{x:[.05,.71],y:.288,max:.3},{x:[.04,.96],y:.395,narrow:1})},
+  {name:'Home again',shade:.95},
 ];
 const route=$('#route');const ids=['clouds','puttaparthi','hills','himachal','agra','andaman','contact'];
 route.innerHTML=KEYS.map((k,i)=>`<a href="#${ids[i]}"><span>${k.name}</span><i></i></a>`).join('');
@@ -120,7 +122,7 @@ const film=new Film($('#film'),{keys:KEYS,still,
   onKey(k){[...route.children].forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));$('.shade').style.setProperty('--shade',KEYS[k].shade);}});
 const solids=$$('[data-solid]');
 // the header steps aside while you fly forward and comes back, on a solid bar, when you scroll up
-let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-ly;if(y<innerHeight*.5){document.body.dataset.bar='open'}else if(Math.abs(d)>5)document.body.dataset.bar=d>0?'away':'solid';if(Math.abs(d)>5)ly=y},{passive:true});
+let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-ly;if(y<P.vh*.5)say('bar','open');else if(Math.abs(d)>5)say('bar',d>0?'away':'solid');if(Math.abs(d)>5)ly=y},{passive:true});
 // Everything the scroll loop needs is measured once and remembered, so scrolling never asks the page to lay itself out
 document.body.dataset.dock='off';
 let P={vh:innerHeight,flies:[],notes:[],solids:[],plan:[0,0],tours:0},done=-1;
@@ -137,13 +139,11 @@ function follow(y){
   const [t,h]=P.plan;say('dock',P.tours-y>vh*.5||(t-y<vh*.6&&t+h-y>vh*.4)?'off':'on');
 }
 film.onMeasure=remember;film.measure();
-(function loop(t){glide?.raf(t);film.frame(t||0);const y=scrollY;if(y!==done){done=y;follow(y)}requestAnimationFrame(loop)})();
-if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches)import('../vendor/lenis.mjs').then(({default:Lenis})=>{
-  glide=new Lenis({lerp:.095,wheelMultiplier:1,prevent:n=>!!n.closest?.('dialog')});film.follow=22;
-  if(asked&&performance.now()-asked[1]<1500)go(asked[0]); // a jump was already under way: finish it
-  dlg.addEventListener('close',()=>glide.start());new MutationObserver(()=>dlg.open&&glide.stop()).observe(dlg,{attributes:true,attributeFilter:['open']});
-  document.addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]'),to=l&&$(l.getAttribute('href'));if(!to||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',l.getAttribute('href'));requestAnimationFrame(()=>go(to))});
-}).catch(()=>{});
+// One small update per screen refresh, and only while the page is actually moving
+let due=false;
+const tick=()=>{due=false;const y=scrollY;film.update(y);follow(y)};
+addEventListener('scroll',()=>{moved=performance.now();if(!due){due=true;requestAnimationFrame(tick)}},{passive:true});
+tick();
 const path=$('#lp0'),L=path.getTotalLength(),jet=$('#lj'),bar=$('#lp1');let shown=0,goal=0;
 const fin=()=>document.body.classList.add('ready');
 film.start(v=>goal=Math.max(goal,v)).catch(()=>goal=1);
