@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SaiVeena Tours and Travels</title>
-<meta name="claude:search" content="Website of SaiVeena Tours and Travels, a travel agency in Puttaparthi, India. Scrolling plays a photoreal film that flies from sunrise clouds to tea hills, Himalayan snow, the Taj Mahal, Andaman beaches and a night highway. Visitors browse tour prices and day-by-day plans, spin a globe of 12 countries, and send a trip request by WhatsApp.">
+<meta name="claude:search" content="Website of SaiVeena Tours and Travels, a travel agency in Puttaparthi, India. Scrolling plays a photoreal film that flies from sunrise clouds to a river temple, tea hills, Himalayan snow, the Taj Mahal and Andaman beaches. Visitors filter photo tour cards by place and price, open day-by-day plans, spin a globe of 12 countries, and send a trip request by WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tour packages across India and 12 countries, plus taxis, coaches, train and flight tickets and hotels. Planned by SaiVeena Tours and Travels in Puttaparthi, Andhra Pradesh, since 2004.">
 <meta name="theme-color" content="#0b2a45">
@@ -18,7 +18,7 @@
 <noscript><style>.loader{display:none}.stage{background:#0b2a45 url(img/w-0.webp) center/cover}</style></noscript>
 </head>
 <body data-tone="light">
-<a class="skip" href="#india">Skip to tours</a>
+<a class="skip" href="#tours">Skip to tours</a>
 
 <div class="loader" id="loader" role="status" aria-live="polite">
   <p>SaiVeena</p>
@@ -29,89 +29,54 @@
 <header class="top" id="top">
   <a class="brand" href="#clouds"><b>SaiVeena</b><span>Tours and Travels</span></a>
   <nav id="nav" aria-label="Main">
-    <a href="#india">India</a><a href="#services">Services</a><a href="#world">Abroad</a><a href="#puttaparthi">Puttaparthi</a><a href="#contact">Contact</a>
+    <a href="#tours">India tours</a><a href="#world">Abroad</a><a href="#services">Services</a><a href="#about">About us</a><a href="#contact">Contact</a>
   </nav>
   <a class="btn small" href="#plan">Plan my trip</a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
 
 <div class="stage" aria-hidden="true"><canvas id="film"></canvas><i class="shade"></i></div>
-
 <nav class="route" id="route" aria-label="Stops on the journey"></nav>
 
 <main>
   <section class="stop hero" data-key="0" id="clouds">
     <div class="arrive">
       <h1>Your journey begins with us</h1>
-      <p>Holidays across India and 12 countries abroad, planned in Puttaparthi by SaiVeena Tours and Travels since 2004.</p>
-      <div class="row"><a class="btn" href="#plan">Plan my trip</a><a class="btn ghost" href="#hills" id="india">See the tours</a></div>
+      <p>Holidays across India and 12 countries abroad, planned for you since 2004.</p>
+      <form class="find" id="find">
+        <label>Where to<select id="q-to"></select></label>
+        <label>Travellers<select id="q-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>15</option><option>20</option></select></label>
+        <button class="btn">Show trips</button>
+      </form>
     </div>
     <span class="cue">Scroll to fly</span>
   </section>
 
-  <div class="fly" data-clip="0"><p>Somewhere below the clouds, a river town is waking up.</p></div>
+  <div class="fly" data-clip="0"><p>Down through the clouds, a river town is waking up.</p></div>
+  <section class="stop" data-key="1" id="puttaparthi"><div class="arrive"><h2>Puttaparthi</h2>
+    <p>Our home town in Andhra Pradesh, and the home of Sri Sathya Sai Baba. Every trip is planned from here.</p><a class="btn ghost" href="#about">Meet us</a></div></section>
 
-  <section class="stop" data-key="1" id="puttaparthi">
-    <div class="arrive"><h2>Puttaparthi</h2>
-      <p>This small town in Andhra Pradesh is our home, and where your trip gets planned. It is about 139 km from Bangalore airport, and we can meet you there.</p></div>
-    <div class="sheet two">
-      <article>
-        <h3>Who we are</h3>
-        <p>We began in 2004 as a tour operator and travel agency. Today we run our own cars, SUVs and luxury coaches, with and without air conditioning, for holidays and for company travel.</p>
-        <ul class="facts">
-          <li><b>24/7</b>support by phone</li><li><b>Own fleet</b>cars, SUVs, coaches</li><li><b>Guides</b>English, Telugu, Hindi</li><li><b>No hidden fees</b>clear prices up front</li>
-        </ul>
-      </article>
-      <article>
-        <h3>The home of Sri Sathya Sai Baba</h3>
-        <p>He was born here on 23 November 1926 as Sathyanarayana Raju. Visitors still come from around the world to sit in the ashram, and we help them with travel, rooms and money exchange.</p>
-        <details><summary>Read more about His life</summary>
-          <p>Even as a small child He insisted that the beggar at the door be served well, and often gave away His own share.</p>
-          <p>On 23 May 1940, when His father asked Him to say who He truly was, He threw down a handful of flowers. They are said to have fallen to spell “I am Sai Baba.” On 20 October that year He came home halfway through the school day, put His books aside and said that His work was waiting.</p>
-          <p>In a letter to His brother dated 25 May 1947 He described that work: to foster all mankind with bliss, to lead all onto the path of righteousness, and to remove the suffering of the distressed.</p>
-        </details>
-      </article>
-    </div>
-  </section>
-
-  <div class="fly" data-clip="1"><p>South-west, and up into the tea hills.</p></div>
-
-  <section class="stop" data-key="2" id="hills">
-    <div class="arrive"><h2>Ooty and Munnar</h2><p>Drive up from Bangalore through Mysore to the gardens of Ooty, or go straight to the tea slopes of Munnar in Kerala.</p></div>
-    <div class="tickets" data-stop="hills"></div>
-  </section>
+  <div class="fly" data-clip="1"><p>South-west, up into the tea hills.</p></div>
+  <section class="stop" data-key="2" id="hills"><div class="arrive"><h2>Ooty and Munnar</h2>
+    <p>Mysore’s palace, then cool mornings among the tea gardens.</p><a class="btn" href="#tours" data-filter="hills"></a></div></section>
 
   <div class="fly" data-clip="2"><p>North, until the air turns cold.</p></div>
-
-  <section class="stop" data-key="3" id="himachal">
-    <div class="arrive"><h2>Himachal</h2><p>Shimla, Manali, Dharamshala and the Kinnaur valley. Snow from October to March, cool pine air from May to September.</p></div>
-    <div class="tickets" data-stop="himachal"></div>
-  </section>
+  <section class="stop" data-key="3" id="himachal"><div class="arrive"><h2>Himachal</h2>
+    <p>Shimla, Manali, Dharamshala and Kinnaur. Snow from October to March, cool pine air from May to September.</p><a class="btn" href="#tours" data-filter="himachal"></a></div></section>
 
   <div class="fly" data-clip="3"><p>Follow the rivers down to the plains.</p></div>
-
-  <section class="stop" data-key="4" id="agra">
-    <div class="arrive"><h2>Agra</h2><p>See the Taj Mahal on its own, or as part of the Golden Triangle with Delhi and Jaipur. November to March is the best time to go.</p></div>
-    <div class="tickets" data-stop="agra"></div>
-  </section>
+  <section class="stop" data-key="4" id="agra"><div class="arrive"><h2>Agra</h2>
+    <p>The Taj Mahal on its own, or with Delhi and Jaipur. Best from November to March.</p><a class="btn" href="#tours" data-filter="agra"></a></div></section>
 
   <div class="fly" data-clip="4"><p>Then across the sea, to the islands.</p></div>
+  <section class="stop" data-key="5" id="andaman"><div class="arrive"><h2>Andaman</h2>
+    <p>White sand, clear water and coral. Honeymoon tours are up to 10% off.</p><a class="btn" href="#tours" data-filter="andaman"></a></div></section>
 
-  <section class="stop" data-key="5" id="andaman">
-    <div class="arrive"><h2>Andaman</h2><p>Port Blair, Havelock and Neil Island: white sand, clear water and coral, linked by ferry. Honeymoon tours are up to 10% off.</p></div>
-    <div class="tickets" data-stop="andaman"></div>
-  </section>
-
-  <div class="fly" data-clip="5"><p>Night falls. We are still at work.</p></div>
-
-  <section class="stop services" data-key="6" id="services">
-    <div class="arrive" data-step><h2>However you travel, we book it</h2><p>One phone call for the whole trip, or for just the part you need.</p></div>
-    <div class="step" data-step><div><h3>Taxis</h3><p>City rides, outstation trips, airport transfers and rentals by the hour or day. Choose a hatchback, sedan, SUV or premium car. Every driver is verified and trained.</p><a class="btn" href="#plan" data-want="Taxi">Ask for a taxi</a></div></div>
-    <div class="step r" data-step><div><h3>Coaches</h3><p>Seats between cities, or a whole coach for your group, school or office. AC, non-AC, sleeper, semi-sleeper and Volvo.</p><a class="btn" href="#plan" data-want="Coach or bus">Ask about coaches</a></div></div>
-    <div class="step" data-step><div><h3>Trains</h3><p>Reserved sleeper and AC class e-tickets, one way or return, and Tatkal help when seats are available. Your PNR comes by SMS, WhatsApp or email.</p><a class="btn" href="#plan" data-want="Train tickets">Ask about trains</a></div></div>
-    <div class="step" data-step><div><h3>Flights</h3><p>Domestic and international, economy to business class, for one person or a group. We also help with date changes and cancellations.</p><a class="btn" href="#plan" data-want="Flight tickets">Ask about flights</a></div></div>
-    <div class="step" data-step><div><h3>Hotels</h3><p>Budget rooms, family hotels, luxury resorts and homestays, for a short stop or a long stay.</p><a class="btn" href="#plan" data-want="Hotel booking">Ask about hotels</a></div></div>
-    <div class="step" data-step><div><h3>Money exchange</h3><p>Send us a request for Western Union money changing and we will help you at our Puttaparthi office.</p><a class="btn" href="#plan" data-want="Money exchange">Ask about exchange</a></div></div>
+  <section class="tours" data-solid id="tours">
+    <div class="th"><h2>Pick your trip</h2>
+      <label class="sort">Sort by<select id="sort"><option value="">Our picks</option><option value="low">Lowest price</option><option value="short">Shortest</option><option value="long">Longest</option></select></label></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter tours"></div>
+    <div class="cards" id="cards"></div>
   </section>
 
   <section class="world" data-solid id="world">
@@ -124,10 +89,34 @@
   </section>
 
   <section class="more" data-solid id="more">
-    <h2>And the rest of India</h2>
-    <p class="lead">These routes are priced around your dates and group. Tap one to start planning it.</p>
-    <div class="trio" id="trio"></div>
-    <div class="regions" id="regions"></div>
+    <h2>More of India</h2>
+    <p class="lead">Priced around your dates and group. Tap a place to see its routes.</p>
+    <div class="places" id="places"></div>
+  </section>
+
+  <section class="svc" data-solid id="services">
+    <h2>One call books the whole trip</h2>
+    <div class="bento">
+      <a class="s-fl" href="#plan" data-want="Flight tickets"><b>Flights</b><span>Domestic and international, with help for date changes</span></a>
+      <a class="s-tr" href="#plan" data-want="Train tickets"><b>Trains</b><span>Sleeper and AC e-tickets, Tatkal help</span></a>
+      <a class="s-ho" href="#plan" data-want="Hotel booking"><b>Hotels</b><span>Homestays, family rooms and luxury resorts</span></a>
+      <a class="s-co" href="#plan" data-want="Coach or bus"><b>Coaches</b><span>Seats, or a whole coach for your group</span></a>
+      <a class="s-ca" href="#plan" data-want="Taxi"><b>Cars</b><span>Airport pickups, day hire and long trips</span></a>
+      <a class="s-mo" href="#plan" data-want="Money exchange"><b>Money exchange</b><span>Western Union requests at our Puttaparthi office</span></a>
+    </div>
+  </section>
+
+  <section class="about" data-solid id="about">
+    <div class="ap"><img src="img/t/family.webp" alt="A family looking out at Himalayan peaks" loading="lazy" width="895" height="1120"></div>
+    <div>
+      <h2>We have been sending families off since 2004</h2>
+      <p>SaiVeena began as a small tour operator in Puttaparthi. Today we run our own cars, SUVs and luxury coaches, for holidays and for company travel.</p>
+      <ul class="facts"><li><b>24/7</b>support by phone</li><li><b>Own fleet</b>cars, SUVs, coaches</li><li><b>3 languages</b>English, Telugu, Hindi</li><li><b>No hidden fees</b>clear prices up front</li></ul>
+      <details><summary>Visiting the ashram of Sri Sathya Sai Baba</summary>
+        <p>He was born in Puttaparthi on 23 November 1926 as Sathyanarayana Raju. Even as a small child He insisted that the beggar at the door be served well, and often gave away His own share.</p>
+        <p>On 23 May 1940, when His father asked Him to say who He truly was, He threw down a handful of flowers. They are said to have fallen to spell “I am Sai Baba.”</p>
+        <p>Visitors still come from around the world. The town is about 139 km from Bangalore airport. We can meet you there and arrange your room and money exchange.</p></details>
+    </div>
   </section>
 
   <section class="plan" data-solid id="plan">
@@ -166,7 +155,7 @@
     </div>
   </section>
 
-  <section class="stop home" data-key="7" id="contact">
+  <section class="stop home" data-key="6" id="contact">
     <p class="tel" lang="te">శుభ ప్రయాణం</p>
     <h2>Happy journey. Talk to us any time.</h2>
     <div class="ways">
@@ -176,11 +165,13 @@
     <footer>
       <address><b>SaiVeena Tours and Travels</b><br>Shop 3, SVP Complex, next to SBI ATM<br>Chitravathi Main Road, Puttaparthi<br>Andhra Pradesh 515134</address>
       <p><b>More numbers</b><br><a href="tel:+919968926334">+91 99689 26334</a><br><a href="tel:+918555286331">+91 85552 86331</a><br><a href="mailto:saivenatravels@yahoo.com">saivenatravels@yahoo.com</a></p>
-      <p><b>On this page</b><br><a href="#hills">India tours</a><br><a href="#world">Tours abroad</a><br><a href="#services">Services</a></p>
+      <p><b>On this page</b><br><a href="#tours">India tours</a><br><a href="#world">Tours abroad</a><br><a href="#services">Services</a></p>
       <p class="fine">© 2004 to 2026 SaiVeena Tours and Travels. Pictures on this site are computer-generated illustrations of the places.</p>
     </footer>
   </section>
 </main>
+
+<div class="dock" id="dock"><a class="wa" href="https://wa.me/919440757277" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+919440757277">Call</a><a class="go" href="#plan">Plan my trip</a></div>
 
 <dialog id="tour" aria-labelledby="t-name"></dialog>
 <script type="module" src="js/main.js"></script>

@@ -5,9 +5,9 @@ const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), eas
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=no;i.src=src});
 
 export class Film{
-  constructor(canvas,{keys,focus,onKey,still}){
-    this.count=k=>[0,1,2,3,4,5].map(i=>SIZE[k+i]);
-    Object.assign(this,{canvas,keys,focus,onKey,still,clips:this.count('w')});
+  constructor(canvas,{keys,onKey,still}){
+    this.count=k=>[0,1,2,3,4].map(i=>SIZE[k+i]);
+    Object.assign(this,{canvas,keys,onKey,still,clips:this.count('w')});
     this.ctx=canvas.getContext('2d',{alpha:false});
     this.stills={};this.front={};this.frames=this.clips.map(()=>({blob:[],bmp:new Map,busy:new Set}));
     this.sy=scrollY;this.rise=0;this.last=0;this.key=-1;this.inflight=0;
@@ -28,12 +28,11 @@ export class Film{
     const y=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight,seg=[];
     const stops=[...document.querySelectorAll('[data-key]')],flys=[...document.querySelectorAll('[data-clip]')];
     let a=0;
-    flys.forEach((f,i)=>{const t=y(f),s=t-vh*.85,e=t+f.offsetHeight-vh*.35;seg.push({hold:i,a,b:s},{clip:+f.dataset.clip,a:s,b:e});a=e});
+    flys.forEach((f,i)=>{const t=y(f),s=t-vh*.8,e=t+f.offsetHeight-vh*.3;seg.push({hold:i,a,b:s},{clip:+f.dataset.clip,a:s,b:e});a=e});
     this.solids=[...document.querySelectorAll('[data-solid]')].map(e=>[y(e),y(e)+e.offsetHeight]);
     const mid=this.solids.length?(this.solids[0][0]+this.solids.at(-1)[1])/2:1e9;
     seg.push({hold:flys.length,a,b:mid},{hold:flys.length+1,a:mid,b:1e9});
     this.seg=seg;this.tops={};stops.forEach(s=>this.tops[s.dataset.key]=y(s));
-    this.steps=[...document.querySelectorAll('[data-step]')].map(e=>[y(e),e.offsetHeight]);
     this.dirty=true;
   }
   async start(onProgress=()=>{}){
@@ -99,10 +98,8 @@ export class Film{
     if(s.hold!=null){
       const o=front(s.hold);if(!o){this.getStill(s.hold);return}
       let fx=F[s.hold].x,fy=.5,z=1;
-      if(s.hold===this.focus.key&&this.steps.length){
-        const f=this.focus[this.set],n=Math.max(0,this.steps.findLastIndex(([t])=>y>=t)),i=clamp(n+(y-this.steps[n][0])/this.steps[n][1],0,f.length-1),a=f[Math.floor(i)],b=f[Math.min(f.length-1,Math.floor(i)+1)],q=ease(clamp((i%1-.3)/.55));
-        fx=lerp(a[0],b[0],q);fy=lerp(a[1],b[1],q);z=lerp(a[2],b[2],q);
-      }else if(s.hold===F.length-1&&this.set==='w'){z=1.12;fx=.44;fy=.4}
+      if(!this.still)z=1+.05*Math.sin(Math.PI*p);
+      if(s.hold===F.length-1)z=1.04;
       const b=this.put(o.im,fx,fy,z);
       if(F[s.hold].word){const top=this.tops[s.hold]??0,lift=clamp((y-top)/(vh*.9));this.word(s.hold,b,this.rise,lift);if(o.front)this.ctx.drawImage(o.front,...b)}
       return;
