@@ -28,7 +28,7 @@ export class Film{
   /* ---------- loading ---------- */
   async start(tell=()=>{}){
     const k=this.zoneAt(scrollY),first=k.hold??k.clip;let a=0,b=this.still?1:0;const say=()=>tell(a*.45+b*.55);
-    const font=document.fonts.load('800 100px Anek').catch(()=>{});
+    const font=document.fonts.load('100px "Castoro Titling"').catch(()=>{});
     const film=this.still||first>=this.clips?null:this.file(first,v=>{b=v;say()}).catch(()=>{});
     await this.scene(first).loaded;a=.8;say();await font;this.place(first);a=1;say();this.update(scrollY);
     await Promise.race([film,wait(2600)]);tell(1);
@@ -44,7 +44,7 @@ export class Film{
   place(k){
     const o=this.scenes[k],{word}=this.keys[k];if(!word||!o)return;const c=this.set==='m'?word.m:word.w,W=this.root.offsetWidth,H=this.vh,r=this.set==='m'?9/16:16/9;
     const w=Math.max(W,H*r),h=w/r,bx=(W-w)/2,by=(H-h)/2,pad=W*.045,x0=Math.max(bx+c.x[0]*w,pad),x1=Math.min(bx+c.x[1]*w,W-pad),n=o.name.style;
-    n.fontStretch=c.narrow?'75%':'100%';n.fontSize='100px';const size=Math.min(100*(x1-x0)/(o.name.offsetWidth||1),h*(c.max||.42));
+    n.fontSize='100px';const size=Math.min(100*(x1-x0)/(o.name.offsetWidth||1),h*(c.max||.42));
     n.fontSize=size+'px';n.left=(x0+x1)/2+'px';n.top=by+c.y*h+'px';
   }
   // The whole clip is fetched first, so a flight never pauses to load
