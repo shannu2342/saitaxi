@@ -29,9 +29,20 @@ function showTours(){
 let mDue=false;
 function gauge(){
   mDue=false;const c=cards.firstElementChild;if(!c)return;const n=cards.children.length,step=n>1?cards.children[1].offsetLeft-c.offsetLeft:1,i=Math.min(n,Math.round(cards.scrollLeft/step)+1),end=cards.scrollLeft+cards.clientWidth>=cards.scrollWidth-4,k=end?n:i;
-  meter.hidden=n<2;meter.firstElementChild.style.setProperty('--w',k/n);meter.lastElementChild.textContent=`${k} of ${n}`;
+  const seen=Math.max(1,Math.floor((cards.clientWidth-c.offsetLeft)/step+.06)),first=end?Math.max(1,n-seen+1):i,wide=seen>1;
+  meter.hidden=n<2||cards.scrollWidth<=cards.clientWidth+4;$('#meter i').style.setProperty('--w',(wide?Math.min(n,first+seen-1):k)/n);$('#meter span').textContent=wide?`${first} to ${Math.min(n,first+seen-1)} of ${n}`:`${k} of ${n}`;
+  $('.ar[data-dir="-1"]').disabled=cards.scrollLeft<4;$('.ar[data-dir="1"]').disabled=end;
 }
 cards.addEventListener('scroll',()=>{if(!mDue){mDue=true;requestAnimationFrame(gauge)}},{passive:true});
+const pace=()=>cards.children.length>1?cards.children[1].offsetLeft-cards.children[0].offsetLeft:cards.clientWidth,glide=x=>cards.scrollTo({left:x,behavior:still?'auto':'smooth'});
+meter.addEventListener('click',e=>{const b=e.target.closest('.ar');if(b)glide((Math.round(cards.scrollLeft/pace())+b.dataset.dir*2)*pace())});
+{ // with a mouse the deck can be dragged and thrown; a drag never counts as a click
+  let d=null;
+  cards.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button)d={x:e.clientX,s:cards.scrollLeft,v:0,t:e.timeStamp,l:e.clientX,on:false}});
+  cards.addEventListener('pointermove',e=>{if(!d)return;const m=e.clientX-d.x;if(!d.on&&Math.abs(m)>6){d.on=true;cards.setPointerCapture(e.pointerId);cards.classList.add('drag')}if(d.on){d.v=.6*d.v+.4*(e.clientX-d.l)/Math.max(1,e.timeStamp-d.t);d.l=e.clientX;d.t=e.timeStamp;cards.scrollLeft=d.s-m}});
+  const drop=()=>{if(d?.on){const x=Math.round((cards.scrollLeft-d.v*260)/pace())*pace();glide(x);setTimeout(()=>cards.classList.remove('drag'),still?0:520);const stop=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),60)}d=null};
+  cards.addEventListener('pointerup',drop);cards.addEventListener('pointercancel',drop);cards.addEventListener('dragstart',e=>e.preventDefault());
+}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;showTours();b.scrollIntoView({behavior:still?'auto':'smooth',inline:'center',block:'nearest'})}});
 sort.addEventListener('change',showTours);spoken(sort,$('#s-sort'));showTours();
 // each destination in the film offers its own journeys, lowest price first
@@ -72,12 +83,12 @@ function shut(back=true){
 addEventListener('popstate',()=>{if(dlg.open&&!closing){pushed=false;shut(false)}});
 dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
 function journey(id,img){
-  const t=TOURS.find(x=>x.id===id);if(!t)return;const same=TOURS.filter(x=>x.stop===t.stop),next=same[same.indexOf(t)+1]||TOURS[(TOURS.indexOf(same.at(-1))+1)%TOURS.length];
+  const t=TOURS.find(x=>x.id===id);if(!t)return;const at=TOURS.indexOf(t),next=TOURS[(at+1)%TOURS.length],prev=TOURS.at(at-1);
   page(`<button class="x" aria-label="Close"></button><div class="di"><img src="${big('img/t/'+t.img)}" alt=""></div><div class="dd"><h2 id="t-name">${t.name}</h2><p>${t.about}</p>
     <dl class="key"><div><dt>Length</dt><dd>${nights(t)}</dd></div><div><dt>Stay</dt><dd>${t.hotel}</dd></div><div><dt>Party</dt><dd>10 to 20 people</dd></div></dl>
     <h3>Day by day</h3><ol>${t.plan.map((d,i)=>`<li><b>${i+1}</b><span>${d}</span></li>`).join('')}</ol>
     <p class="inc">Breakfast and dinner, a car, and a guide who speaks English, Telugu and Hindi are included.</p>
-    <button class="next" data-next="${next.id}">Next journey<b>${next.name}</b></button>
+    <button class="next" data-next="${next.id}" data-prev="${prev.id}"><span>Next journey<b>${next.name}</b></span><img src="img/t/${next.img}-480.webp" alt="" width="150" height="110" loading="lazy" decoding="async"></button>
     <div class="bar"><p><b>${rs(t.price)}</b><small>per person</small></p><a class="btn line" target="_blank" rel="noopener" aria-label="Ask on WhatsApp" href="${wa(`Hello SaiVeena, I would like to know more about the "${t.name}" tour.`)}"><svg class="g" aria-hidden="true"><use href="#i-wa"/></svg>Ask</a><a class="btn dark" href="#plan" data-want="${t.name}">Enquire</a></div></div>`,'tour-'+t.id,img);
 }
 function region(name,img){
@@ -87,10 +98,11 @@ function region(name,img){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tour]'),r=e.target.closest('[data-region]');if(t)journey(t.dataset.tour,t.querySelector('img'));if(r)region(r.dataset.region,r.querySelector('img'));
 });
+addEventListener('keydown',e=>{const n=dlg.open&&dlg.querySelector('.next');if(n&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();morph(null,()=>journey(e.key==='ArrowRight'?n.dataset.next:n.dataset.prev))}});
 dlg.addEventListener('click',e=>{if(e.target.closest('.x'))shut();const n=e.target.closest('[data-next]');if(n)morph(null,()=>journey(n.dataset.next))});
 
 /* ---------- more of India ---------- */
-$('#places').innerHTML=REGIONS.filter(r=>r.img).map(r=>`<button class="place" data-region="${r.name}">${photo(pic(r),'(max-width:760px) 270px, 30vw')}<span>${r.name}<small>${r.tours.length} routes</small></span></button>`).join('');
+$('#places').innerHTML=REGIONS.filter(r=>r.img).map(r=>`<button class="place" data-region="${r.name}">${photo(pic(r),'(max-width:760px) 270px, 30vw')}<span><b>${r.name}</b><small>${r.tours.length} routes</small><em>${r.tours.join(', ')}</em></span></button>`).join('');
 $('#places').insertAdjacentHTML('afterend',`<div class="also">${REGIONS.filter(r=>!r.img).map(r=>`<button data-region="${r.name}">${r.name}</button>`).join('')}</div>`);
 
 /* ---------- services ---------- */
@@ -120,6 +132,7 @@ function country(i,follow){
   card.innerHTML=`${photo('img/d/'+c.id,'(max-width:760px) 150px, (max-width:1060px) 370px, 330px',c.name)}<div><h3>${c.name}</h3><ul>${c.tours.map(t=>`<li><button data-want="${c.name}: ${t}">${t}</button></li>`).join('')}</ul></div>`;
 }
 names.addEventListener('pointerdown',()=>aim=null);
+{let t=0;names.addEventListener('pointerover',e=>{clearTimeout(t);const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||wheel.matches)return;const i=+b.dataset.i;if(i!==now)t=setTimeout(()=>{country(i);world?.select(i,true)},130)});names.addEventListener('pointerleave',()=>clearTimeout(t))}
 names.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;country(+b.dataset.i,true);world?.select(+b.dataset.i,true)});
 names.addEventListener('scroll',()=>{
   if(!wheel.matches)return;const x=names.scrollLeft+names.clientWidth/2;let k=0,d=1e9;middle().forEach((m,i)=>{const v=Math.abs(m-x);if(v<d){d=v;k=i}});if(aim===null)light(k);
@@ -177,7 +190,7 @@ const W=(t,c,w,m)=>({t,c,w,m});
 const KEYS=[
   {name:'Above the clouds',shade:.55},
   {name:'Puttaparthi',shade:.9,word:W('PUTTAPARTHI',['#fffaf3','#ffdcbd'],{x:[.03,.95],y:.375},{x:[.03,.97],y:.47})},
-  {name:'Ooty and Munnar',shade:1,word:W('OOTY & MUNNAR',['#174a2b','#2f6d3f'],{x:[.03,.655],y:.37},{x:[.05,.95],y:.352,t:'OOTY &\nMUNNAR'})},
+  {name:'Ooty and Munnar',shade:1,word:W('OOTY & MUNNAR',['#174a2b','#2f6d3f'],{x:[.03,.615],y:.36},{x:[.05,.95],y:.352,t:'OOTY &\nMUNNAR'})},
   {name:'Himachal',shade:.95,word:W('HIMACHAL',['#ffffff','#e2f1fb'],{x:[.03,.47],y:.18},{x:[.03,.97],y:.3})},
   {name:'Agra',shade:1,word:W('AGRA',['#8f3f10','#c9793c'],{x:[.37,.94],y:.45},{x:[.08,.92],y:.375})},
   {name:'Andaman',shade:.9,word:W('ANDAMAN',['#fffaf0','#ffe0bd'],{x:[.05,.71],y:.284},{x:[.04,.96],y:.38})},
@@ -187,6 +200,13 @@ const route=$('#route'),ids=['clouds','puttaparthi','hills','himachal','agra','a
 route.innerHTML=KEYS.map((k,i)=>`<a href="#${ids[i]}"><span>${k.name}</span><i></i></a>`).join('');
 document.body.classList.add('names-drawn');
 const film=new Film($('#film'),{keys:KEYS,still,onKey(k){[...route.children].forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));$('.shade').style.setProperty('--shade',KEYS[k].shade)}});
+
+// With a mouse, the place name drifts a little behind the scenery as you move: the scene gains depth
+if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const el=$('#film').style;let tx=0,ty=0,x=0,y=0,run=false;
+  const drift=()=>{x+=(tx-x)*.07;y+=(ty-y)*.07;if(document.body.dataset.tone==='light'){el.setProperty('--dx',x.toFixed(3));el.setProperty('--dy',y.toFixed(3))}if(Math.abs(tx-x)+Math.abs(ty-y)>.004)requestAnimationFrame(drift);else run=false};
+  addEventListener('pointermove',e=>{if(document.body.dataset.tone!=='light')return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;if(!run){run=true;requestAnimationFrame(drift)}},{passive:true});
+}
 
 /* ---------- following the page ---------- */
 // Everything the scroll loop needs is measured once and remembered, so scrolling never asks the page to lay itself out

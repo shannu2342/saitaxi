@@ -3,10 +3,9 @@ import * as T from '../vendor/three.module.min.js';
 const D=Math.PI/180, HOME=[14.17,77.81];
 const vec=(la,lo,r=1)=>{const p=(90-la)*D,t=(lo+180)*D;return new T.Vector3(-r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))};
 
-// The work is done in small steps with a breath between them, so the page never freezes while the globe is prepared
-const breath=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
-
 export async function globe(canvas,label,places,onPick,busy=()=>false){
+  // The work is done in small steps, each one waiting until the page is not being scrolled
+  const breath=async()=>{do await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));while(busy())};
   await breath();
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(pointer:coarse)').matches; // phones get a lighter globe
   const R=new T.WebGLRenderer({canvas,antialias:!touch,alpha:true,powerPreference:'low-power'});
@@ -55,10 +54,10 @@ export async function globe(canvas,label,places,onPick,busy=()=>false){
   const near=(a,b)=>b+Math.round((a-b)/(2*Math.PI))*2*Math.PI;
   function select(i,quiet){sel=i;fly=0;U.uSel.value=vec(...places[i].at);const m=vec(...HOME).add(vec(...places[i].at).multiplyScalar(1.15)).normalize();
     ty=near(ry,-Math.atan2(m.x,m.z));tx=Math.asin(m.y)*.85;arcs.forEach((a,k)=>a.m.uniforms.uOn.value=k===i?1:0);label.textContent=places[i].name;if(!quiet)onPick?.(i)}
-  function size(){const r=canvas.getBoundingClientRect();if(!r.width||(r.width===W&&r.height===H))return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,touch?1.3:2);R.setPixelRatio(d);R.setSize(W,H,false);cam.aspect=W/H;const s=Math.min(1,W/H);cam.position.z=4.75/s;cam.updateProjectionMatrix();U.uPx.value=Math.min(W,H)*d/(touch?140:185)}
+  function size(){const r=canvas.getBoundingClientRect();if(!r.width||(r.width===W&&r.height===H))return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,touch?1.3:2,Math.max(.8,Math.sqrt(1.8e6/(W*H))));R.setPixelRatio(d);R.setSize(W,H,false);cam.aspect=W/H;const s=Math.min(1,W/H);cam.position.z=4.75/s;cam.updateProjectionMatrix();U.uPx.value=Math.min(W,H)*d/(touch?140:185)}
   let last=0;const pr=new T.Vector3,tan=new T.Vector3,up=new T.Vector3;
-  // on phones, a page being flicked comes first: the globe waits
-  function loop(t){if(!show)return;requestAnimationFrame(loop);if(touch&&!drag&&(t-last<30||busy()))return;size();const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;U.uT.value+=reduce?0:dt;
+  // a page being scrolled comes first: the globe waits
+  function loop(t){if(!show)return;requestAnimationFrame(loop);if(!drag&&(busy()||touch&&t-last<30))return;size();const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;U.uT.value+=reduce?0:dt;
     if(!drag){ty+=vy;vy*=.94;const k=1-Math.exp(-dt*3.2);ry+=(ty-ry)*k;rx+=(tx-rx)*k}
     grow+=(1-grow)*(1-Math.exp(-dt*2.4));if(reduce)grow=1;tilt.scale.setScalar(.72+.28*grow);air.scale.setScalar(.72+.28*grow);
     spin.rotation.y=ry;tilt.rotation.x=rx;
