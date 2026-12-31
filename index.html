@@ -86,8 +86,8 @@
 
   <section class="tours" data-solid id="tours">
     <div class="intro"><h2 class="rv">Journeys across India</h2><p class="rv">Thirteen planned routes, each with a hotel, breakfast and dinner, a car and a guide who speaks English, Telugu or Hindi.</p></div>
-    <div class="tools"><div class="chips" id="chips" role="group" aria-label="Filter tours"></div>
-      <label class="sort say"><span class="vh">Sort by</span><b id="s-sort"></b><select id="sort"><option value="">Our order</option><option value="low">Lowest price</option><option value="short">Shortest first</option><option value="long">Longest first</option></select></label></div>
+    <div class="tools"><p class="show">Show <label class="say"><span class="vh">Journeys</span><b id="s-f"></b><select id="f-say"></select></label>, </p><div class="chips" id="chips" role="group" aria-label="Filter tours"></div>
+      <label class="sort say"><span class="vh">Sort by</span><b id="s-sort"></b><select id="sort"><option value="">our favourites first</option><option value="low">lowest price first</option><option value="short">shortest first</option><option value="long">longest first</option></select></label></div>
     <div class="cards" id="cards"></div>
     <div class="meter" id="meter" aria-hidden="true"><i></i><span></span></div>
   </section>
@@ -106,7 +106,7 @@
 
   <section class="svc" data-solid id="services">
     <div class="sv-pic" id="sv-pic" aria-hidden="true"></div>
-    <div class="sv-list"><h2 class="rv">One call arranges everything</h2><ul id="sv"></ul></div>
+    <div class="sv-list"><h2 class="rv">One call arranges everything</h2><ul id="sv"></ul><a class="btn" id="sv-go" href="#plan" data-want="Flight tickets"></a></div>
   </section>
 
   <section class="about" data-solid id="about">
@@ -169,7 +169,7 @@
 </main>
 
 <div class="dock" id="dock">
-  <div class="d1"><a href="https://wa.me/919440757277" target="_blank" rel="noopener"><svg class="g" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a><a href="tel:+919440757277"><svg aria-hidden="true"><use href="#i-call"/></svg>Call</a><a class="go" href="#plan">Enquire</a></div>
+  <div class="d1"><a href="https://wa.me/919440757277" target="_blank" rel="noopener" aria-label="WhatsApp us"><svg class="g" aria-hidden="true"><use href="#i-wa"/></svg></a><a href="tel:+919440757277" aria-label="Call us"><svg aria-hidden="true"><use href="#i-call"/></svg></a><a class="go" href="#plan">Plan a journey</a></div>
   <div class="d2"><p><b id="d-price"></b><small id="d-note"></small></p><a class="go" id="d-send" href="https://wa.me/919440757277" target="_blank" rel="noopener"><svg class="g" aria-hidden="true"><use href="#i-wa"/></svg>Send</a></div>
 </div>
 

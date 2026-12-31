@@ -37,7 +37,7 @@ export class Film{
     if(this.scenes[k])return this.scenes[k];
     const {word}=this.keys[k],s=this.set,sharp=s==='w'&&innerWidth*Math.min(devicePixelRatio||1,2)>1700?'':'-s',el=make('div','scene'),img=make('img','',{alt:'',decoding:'async',src:`img/${s}-${k}${s==='w'?sharp:''}.webp`});
     el.append(img);const o={el,loaded:img.decode().catch(()=>{})};
-    if(word){o.name=make('b','',{textContent:word.t});o.name.style.backgroundImage=`linear-gradient(${word.c[0]} 20%,${word.c[1]} 80%)`;const f=make('img','',{alt:'',decoding:'async',src:`img/f-${s}-${k}.webp`});el.append(o.name,f);o.loaded=Promise.all([o.loaded,f.decode().catch(()=>{})])}
+    if(word){o.name=make('b','',{textContent:(s==='m'&&word.m.t)||word.t});if(/\n/.test(o.name.textContent))o.name.style.setProperty('--b',87.8);o.name.style.backgroundImage=`linear-gradient(${word.c[0]} 20%,${word.c[1]} 80%)`;const f=make('img','',{alt:'',decoding:'async',src:`img/f-${s}-${k}.webp`});el.append(o.name,f);o.loaded=Promise.all([o.loaded,f.decode().catch(()=>{})])}
     this.root.prepend(el);this.scenes[k]=o;if(word)this.place(k);return o;
   }
   // Stand the place name between sky and scenery, in the same spot of the picture on every screen

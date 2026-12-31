@@ -16,16 +16,19 @@ const spoken=(select,label)=>{const f=()=>label.textContent=select.selectedOptio
 const FILTERS=[['','All'],['hills','Ooty and Munnar'],['himachal','Himachal'],['agra','Taj Mahal'],['andaman','Andaman'],['honeymoon','Honeymoon'],['budget','Under ₹20,000']];
 const fits=(t,f)=>!f||(f==='honeymoon'?/honeymoon/i.test(t.name):f==='budget'?t.price<20000:t.stop===f);
 let filter='';const chips=$('#chips'),cards=$('#cards'),sort=$('#sort'),meter=$('#meter');
+// on phones the filter is a sentence: show every journey, lowest price first
+const fSay=$('#f-say'),ASK={'':'every journey',agra:'the Taj Mahal',andaman:'the Andamans',honeymoon:'honeymoons',budget:'journeys under ₹20,000'};fSay.innerHTML=FILTERS.map(([k,n])=>`<option value="${k}">${ASK[k]||n}</option>`).join('');
+fSay.addEventListener('change',()=>{filter=fSay.value;showTours()});
 chips.innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}">${n}</button>`).join('');
 function showTours(){
   const o={low:(a,b)=>a.price-b.price,short:(a,b)=>a.nights-b.nights,long:(a,b)=>b.nights-a.nights}[sort.value],list=TOURS.filter(t=>fits(t,filter));if(o)list.sort(o);
-  [...chips.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));cards.classList.toggle('all',!filter);
+  [...chips.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));cards.classList.toggle('all',!filter);fSay.value=filter;$('#s-f').textContent=fSay.selectedOptions[0].textContent;
   cards.innerHTML=list.map((t,i)=>`<button class="trip" data-tour="${t.id}"><span class="fr">${photo('img/t/'+t.img,!i&&!filter?'(max-width:1060px) 300px, 46vw':'(max-width:1060px) 300px, 23vw')}</span><strong>${t.name}</strong><small>${t.route.join(', ')}</small><span class="pr">${nights(t)}, ${rs(t.price)} per person</span></button>`).join('');
   cards.scrollLeft=0;requestAnimationFrame(gauge);
 }
 let mDue=false;
 function gauge(){
-  mDue=false;const c=cards.firstElementChild;if(!c)return;const n=cards.children.length,i=Math.min(n,Math.round(cards.scrollLeft/(c.offsetWidth+16))+1),end=cards.scrollLeft+cards.clientWidth>=cards.scrollWidth-4,k=end?n:i;
+  mDue=false;const c=cards.firstElementChild;if(!c)return;const n=cards.children.length,step=n>1?cards.children[1].offsetLeft-c.offsetLeft:1,i=Math.min(n,Math.round(cards.scrollLeft/step)+1),end=cards.scrollLeft+cards.clientWidth>=cards.scrollWidth-4,k=end?n:i;
   meter.hidden=n<2;meter.firstElementChild.style.setProperty('--w',k/n);meter.lastElementChild.textContent=`${k} of ${n}`;
 }
 cards.addEventListener('scroll',()=>{if(!mDue){mDue=true;requestAnimationFrame(gauge)}},{passive:true});
@@ -92,26 +95,41 @@ $('#places').insertAdjacentHTML('afterend',`<div class="also">${REGIONS.filter(r
 
 /* ---------- services ---------- */
 const SV=[['Flights','Flight tickets','flight','Domestic and international, with help when dates change'],['Trains','Train tickets','train','Sleeper and AC e-tickets, and help with Tatkal'],['Hotels','Hotel booking','hotel','From homestays to luxury resorts'],['Coaches','Coach or bus','coach','A few seats, or the whole coach for your group'],['Cars','Taxi','car','Airport pickups, day hire and long journeys'],['Money exchange','Money exchange','','Western Union requests at our Puttaparthi office']];
-$('#sv').innerHTML=SV.map(([n,w,i,d],k)=>`<li><a href="#plan" data-want="${w}" data-k="${k}">${i?photo('img/t/'+i,'84px'):photo('img/t/mysore','84px')}<b>${n}</b><span>${d}</span>${arrow}</a></li>`).join('');
-if(!small)near($('#services'),()=>{
-  const box=$('#sv-pic');box.innerHTML=SV.map(([,,i])=>i?`<img src="${big('img/t/'+i)}" alt="" decoding="async">`:'').join('');const im=[...box.children],on=k=>im[k]&&im.forEach((x,j)=>x.classList.toggle('on',j===k));on(0);
-  const f=e=>{const a=e.target.closest('[data-k]');if(a)on(+a.dataset.k)};$('#sv').addEventListener('pointerover',f);$('#sv').addEventListener('focusin',f);
-});
+$('#sv').innerHTML=SV.map(([n,w,,d],k)=>`<li><a href="#plan" data-want="${w}" data-k="${k}"><b>${n}</b><span>${d}</span>${arrow}</a></li>`).join('');
+{
+  // wide screens: point at a service to see it. Phones: one full-screen picture that moves through the services until you choose
+  const mq=matchMedia('(max-width:760px)'),box=$('#sv-pic'),list=$('#sv'),rows=[...list.querySelectorAll('a')],cta=$('#sv-go');let at=-1,timer=0,chosen=false;
+  box.innerHTML=SV.map(([,,i])=>`<img alt="" decoding="async" data-src="${i?big('img/t/'+i):mq.matches?'img/m-1.webp':'img/w-1-s.webp'}">`).join('');const im=[...box.children],load=k=>{const x=im[k%im.length];if(x.dataset.src){x.src=x.dataset.src;delete x.dataset.src}return x};
+  const on=k=>{if(k===at)return;at=k;const x=load(k);(x.complete?Promise.resolve():x.decode().catch(()=>{})).then(()=>{if(at===k)im.forEach((y,j)=>y.classList.toggle('on',j===k))});rows.forEach((r,j)=>r.classList.toggle('on',j===k));cta.dataset.want=SV[k][1];cta.innerHTML=`Arrange ${SV[k][0].toLowerCase()}${arrow}`};
+  cta.innerHTML=`Arrange flights${arrow}`;near($('#services'),()=>on(0));
+  const f=e=>{const a=e.target.closest('[data-k]');if(a&&!mq.matches)on(+a.dataset.k)};list.addEventListener('pointerover',f);list.addEventListener('focusin',f);
+  list.addEventListener('click',e=>{const a=e.target.closest('[data-k]');if(!a||!mq.matches)return;e.preventDefault();e.stopPropagation();chosen=true;clearInterval(timer);on(+a.dataset.k)});
+  new IntersectionObserver(([e])=>{clearInterval(timer);if(e.isIntersecting&&mq.matches&&!chosen&&!still)timer=setInterval(()=>{on((at+1)%SV.length);load(at+1)},3400)},{threshold:.5}).observe($('#services'));
+}
 
 /* ---------- beyond India ---------- */
 let world=null,moved=0;const names=$('#names'),card=$('#card');
 names.innerHTML=ABROAD.map((c,i)=>`<button data-i="${i}" aria-pressed="false">${c.name}</button>`).join('');
+// Phones: the names are a wheel. Swipe it, the name in the middle is chosen and the globe turns to it
+const wheel=matchMedia('(max-width:760px)');let now=0,aim=null,settle=0,mids=null;
+const light=i=>[...names.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i)),middle=()=>mids??=[...names.children].map(b=>b.offsetLeft+b.offsetWidth/2);
+addEventListener('resize',()=>mids=null);document.fonts?.ready.then(()=>mids=null);
 function country(i,follow){
-  const c=ABROAD[i],b=names.children[i];[...names.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
-  if(follow&&names.scrollWidth>names.clientWidth)names.scrollTo({left:b.offsetLeft-22,behavior:still?'auto':'smooth'});
-  card.innerHTML=`${photo('img/d/'+c.id,'(max-width:1060px) 370px, 330px',c.name)}<div><h3>${c.name}</h3><ul>${c.tours.map(t=>`<li><button data-want="${c.name}: ${t}">${t}</button></li>`).join('')}</ul></div>`;
+  const c=ABROAD[i],b=names.children[i];now=i;light(i);
+  if(follow&&names.scrollWidth>names.clientWidth){aim=i;names.scrollTo({left:wheel.matches?middle()[i]-names.clientWidth/2:b.offsetLeft-22,behavior:still?'auto':'smooth'})}
+  card.innerHTML=`${photo('img/d/'+c.id,'(max-width:760px) 150px, (max-width:1060px) 370px, 330px',c.name)}<div><h3>${c.name}</h3><ul>${c.tours.map(t=>`<li><button data-want="${c.name}: ${t}">${t}</button></li>`).join('')}</ul></div>`;
 }
+names.addEventListener('pointerdown',()=>aim=null);
 names.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;country(+b.dataset.i,true);world?.select(+b.dataset.i,true)});
+names.addEventListener('scroll',()=>{
+  if(!wheel.matches)return;const x=names.scrollLeft+names.clientWidth/2;let k=0,d=1e9;middle().forEach((m,i)=>{const v=Math.abs(m-x);if(v<d){d=v;k=i}});if(aim===null)light(k);
+  clearTimeout(settle);settle=setTimeout(()=>{if(aim!==null){aim=null;return}if(k!==now){country(k);world?.select(k,true)}},140);
+},{passive:true});
 country(0);
 near($('#world'),async()=>{
   // the globe is heavy to start: wait for a moment when nobody is scrolling
   while(performance.now()-moved<220)await new Promise(r=>setTimeout(r,120));
-  import('./globe.js').then(m=>m.globe($('#globe'),$('#pin'),ABROAD,i=>country(i,true))).then(w=>world=w).catch(()=>$('.ball').remove());
+  import('./globe.js').then(m=>m.globe($('#globe'),$('#pin'),ABROAD,i=>country(i,true),()=>performance.now()-moved<90)).then(w=>world=w).catch(()=>$('.ball').remove());
 },'1400px');
 
 /* ---------- enquiry ---------- */
@@ -158,8 +176,8 @@ menu.onclick=()=>nav(!document.body.classList.contains('nav-open'));$('#nav').ad
 const W=(t,c,w,m)=>({t,c,w,m});
 const KEYS=[
   {name:'Above the clouds',shade:.55},
-  {name:'Puttaparthi',shade:.9,word:W('PUTTAPARTHI',['#fff0df','#ffc59c'],{x:[.03,.95],y:.375},{x:[.03,.97],y:.47})},
-  {name:'Ooty and Munnar',shade:1,word:W('OOTY & MUNNAR',['#174a2b','#2f6d3f'],{x:[.03,.655],y:.37},{x:[.03,.97],y:.35})},
+  {name:'Puttaparthi',shade:.9,word:W('PUTTAPARTHI',['#fffaf3','#ffdcbd'],{x:[.03,.95],y:.375},{x:[.03,.97],y:.47})},
+  {name:'Ooty and Munnar',shade:1,word:W('OOTY & MUNNAR',['#174a2b','#2f6d3f'],{x:[.03,.655],y:.37},{x:[.05,.95],y:.352,t:'OOTY &\nMUNNAR'})},
   {name:'Himachal',shade:.95,word:W('HIMACHAL',['#ffffff','#e2f1fb'],{x:[.03,.47],y:.18},{x:[.03,.97],y:.3})},
   {name:'Agra',shade:1,word:W('AGRA',['#8f3f10','#c9793c'],{x:[.37,.94],y:.45},{x:[.08,.92],y:.375})},
   {name:'Andaman',shade:.9,word:W('ANDAMAN',['#fffaf0','#ffe0bd'],{x:[.05,.71],y:.284},{x:[.04,.96],y:.38})},
@@ -175,7 +193,7 @@ const film=new Film($('#film'),{keys:KEYS,still,onKey(k){[...route.children].for
 const solids=$$('[data-solid]');let P={vh:innerHeight,flies:[],notes:[],solids:[],plan:[0,0],send:0,tours:0},ly=scrollY;
 film.onMeasure=(y,vh)=>{
   const box=e=>[y(e),e.offsetHeight],sent=$('#send').getBoundingClientRect().top+scrollY;
-  P={vh,flies:$$('.fly').map(e=>[...box(e),e.firstElementChild]),notes:$$('.stop:not(.hero):not(.home) .arrive').map(e=>[...box(e),e]),solids:solids.map(e=>[...box(e),/world|plan/.test(e.id)?'night':'page']),plan:box($('#plan')),send:sent,tours:y($('#tours'))};
+  P={vh,flies:$$('.fly').map(e=>[...box(e),e.firstElementChild]),notes:$$('.stop:not(.hero):not(.home) .arrive').map(e=>[...box(e),e]),solids:solids.map(e=>[...box(e),/world|plan/.test(e.id)?'night':'page']),plan:box($('#plan')),home:y($('#reach'))-vh*.5,svc:wheel.matches?box($('#services')):null,send:sent,tours:y($('#tours'))};
 };
 film.measure();
 function follow(y){
@@ -186,7 +204,8 @@ function follow(y){
   for(const n of P.notes){const b=(n[0]+n[1]-y)/vh,o=b<-.1||b>2.2?0:cl(Math.min((b-.56)*4,(1.75-b)*2.2));if(n[3]!==o){n[3]=o;n[2].style.opacity=o;n[2].style.visibility=o?'':'hidden'}}
   const at=y+vh*.42,s=P.solids.find(s=>s[0]<=at&&s[0]+s[1]>at);say('tone',s?s[2]:'light');
   // phone bar: hidden during the film, contact after it, a running price while the enquiry is filled in
-  const [t,h]=P.plan,inPlan=t-y<vh*.55&&t+h-y>vh*.35;say('dock',P.tours-y>vh*.5?'off':inPlan?(P.send-y<vh-40?'off':'plan'):'on');
+  const [t,h]=P.plan,inPlan=t-y<vh*.55&&t+h-y>vh*.35;const v=P.svc,full=v&&v[0]-y<vh*.4&&v[0]+v[1]-y>vh*.6; // the services screen has its own button
+  say('dock',P.tours-y>vh*.5||full||P.home-y<vh*.45?'off':inPlan?(P.send-y<vh-40?'off':'plan'):'on');
 }
 let due=false;const tick=()=>{due=false;const y=scrollY;film.update(y);follow(y)};
 addEventListener('scroll',()=>{moved=performance.now();if(!due){due=true;requestAnimationFrame(tick)}},{passive:true});tick();
